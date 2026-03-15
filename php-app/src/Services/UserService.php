@@ -42,20 +42,4 @@ class UserService
         return $user;
     }
 
-    /**
-     * Validates user data before creation.
-     * BUG: Does not validate email, just name.
-     */
-    public function validate(array $data): array
-    {
-        $errors = [];
-
-        if (empty($data['name'])) {
-            $errors[] = 'Name is required';
-        }
-
-        // Missing: email validation
-
-        return $errors;
-    }
 }

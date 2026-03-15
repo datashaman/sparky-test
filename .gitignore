@@ -1,0 +1,4 @@
+# Added by Sparky — common dependency/cache directories
+vendor/
+.phpunit.result.cache
+.sparky/

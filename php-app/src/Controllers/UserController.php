@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Requests\StoreUserRequest;
 use App\Services\UserService;
 
 class UserController
@@ -60,7 +61,8 @@ class UserController
      */
     public function store(array $data): array
     {
-        $errors = $this->userService->validate($data);
+        $request = new StoreUserRequest($data);
+        $errors = $request->validate();
 
         if (!empty($errors)) {
             return [
