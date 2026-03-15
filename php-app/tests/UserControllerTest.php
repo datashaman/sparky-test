@@ -21,7 +21,72 @@ class UserControllerTest extends TestCase
         $this->assertEquals(200, $response['status']);
 
         $body = json_decode($response['body'], true);
+        // Default per_page=10 is greater than total 3 users, so all 3 appear in data
         $this->assertCount(3, $body['data']);
+        $this->assertEquals(1,  $body['meta']['page']);
+        $this->assertEquals(10, $body['meta']['per_page']);
+        $this->assertEquals(3,  $body['meta']['total']);
+        $this->assertEquals(1,  $body['meta']['total_pages']);
+    }
+
+    public function testIndexPaginationWithCustomPerPage(): void
+    {
+        $response = $this->controller->index(['per_page' => 2, 'page' => 1]);
+
+        $this->assertEquals(200, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertCount(2, $body['data']);
+        $this->assertEquals(1, $body['meta']['page']);
+        $this->assertEquals(2, $body['meta']['per_page']);
+        $this->assertEquals(3, $body['meta']['total']);
+        $this->assertEquals(2, $body['meta']['total_pages']);
+    }
+
+    public function testIndexPaginationSecondPage(): void
+    {
+        $response = $this->controller->index(['per_page' => 2, 'page' => 2]);
+
+        $this->assertEquals(200, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertCount(1, $body['data']);
+        $this->assertEquals(2, $body['meta']['page']);
+    }
+
+    public function testIndexPaginationBeyondLastPage(): void
+    {
+        $response = $this->controller->index(['per_page' => 2, 'page' => 5]);
+
+        $this->assertEquals(200, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertSame([], $body['data']);
+        $this->assertEquals(5, $body['meta']['page']);
+        $this->assertEquals(3, $body['meta']['total']);
+        $this->assertEquals(2, $body['meta']['total_pages']);
+    }
+
+    public function testIndexPaginationPerPageOne(): void
+    {
+        $response = $this->controller->index(['per_page' => 1, 'page' => 1]);
+
+        $this->assertEquals(200, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertCount(1, $body['data']);
+        $this->assertEquals(3, $body['meta']['total_pages']);
+    }
+
+    public function testIndexPaginationDefaultValues(): void
+    {
+        $response = $this->controller->index();
+
+        $this->assertEquals(200, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertEquals(1,  $body['meta']['page']);
+        $this->assertEquals(10, $body['meta']['per_page']);
     }
 
     public function testShowReturnsUser(): void

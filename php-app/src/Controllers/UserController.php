@@ -17,17 +17,30 @@ class UserController
     /**
      * GET /api/users
      *
-     * BUG: No pagination — returns all users at once.
-     * The agent should add pagination support (page, per_page query params).
+     * Supports pagination via `page` and `per_page` query parameters.
+     * Defaults: page=1, per_page=10. Returns empty data for pages beyond last.
      */
-    public function index(): array
+    public function index(array $params = []): array
     {
-        $users = $this->userService->all();
+        $page    = max(1, (int) ($params['page']     ?? 1));
+        $perPage = max(1, (int) ($params['per_page'] ?? 10));
+
+        $users      = $this->userService->all();
+        $total      = count($users);
+        $totalPages = (int) ceil($total / $perPage);
+
+        $paginatedUsers = array_slice($users, ($page - 1) * $perPage, $perPage);
 
         return [
             'status' => 200,
-            'body' => json_encode([
-                'data' => array_map(fn(User $u) => $u->toArray(), $users),
+            'body'   => json_encode([
+                'data' => array_map(fn(User $u) => $u->toArray(), $paginatedUsers),
+                'meta' => [
+                    'page'        => $page,
+                    'per_page'    => $perPage,
+                    'total'       => $total,
+                    'total_pages' => $totalPages,
+                ],
             ]),
         ];
     }
