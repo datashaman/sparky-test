@@ -69,8 +69,7 @@ class UserController
             ];
         }
 
-        // BUG: strtolower(null) throws TypeError in PHP 8.1+
-        $email = strtolower($data['email']);
+        $email = strtolower($data['email'] ?? '');
 
         $user = $this->userService->create($data['name'], $email);
 
