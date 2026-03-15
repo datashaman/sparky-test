@@ -63,4 +63,29 @@ class UserControllerTest extends TestCase
 
         $this->assertEquals(422, $response['status']);
     }
+
+    public function testStoreRejectsMissingEmail(): void
+    {
+        $response = $this->controller->store([
+            'name' => 'Test',
+        ]);
+
+        $this->assertEquals(422, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertContains('Email is required', $body['errors']);
+    }
+
+    public function testStoreRejectsNullEmail(): void
+    {
+        $response = $this->controller->store([
+            'name' => 'Test',
+            'email' => null,
+        ]);
+
+        $this->assertEquals(422, $response['status']);
+
+        $body = json_decode($response['body'], true);
+        $this->assertContains('Email is required', $body['errors']);
+    }
 }

@@ -54,7 +54,11 @@ class UserService
             $errors[] = 'Name is required';
         }
 
-        // Missing: email validation
+        if (empty($data['email'])) {
+            $errors[] = 'Email is required';
+        } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Email must be a valid email address';
+        }
 
         return $errors;
     }
