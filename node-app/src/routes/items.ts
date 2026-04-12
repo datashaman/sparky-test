@@ -12,15 +12,26 @@ router.get('/', (_req: Request, res: Response) => {
 /**
  * GET /items/:id
  *
- * BUG: Returns 200 with { data: undefined } when item is not found.
- * Should return 404 with an error message.
+ * Returns the item with the given id, or 404 if not found.
  */
 router.get('/:id', (req: Request, res: Response) => {
   const id = parseInt(req.params.id, 10);
 
+  if (isNaN(id)) {
+    res.status(400).json({ error: 'Invalid id parameter' });
+    return;
+  }
+
   // Uses callback style (should be refactored to async/await)
   getItemByIdCallback(id, (err, item) => {
-    // BUG: ignores the error and always returns 200
+    if (err) {
+      res.status(500).json({ error: 'Failed to retrieve item' });
+      return;
+    }
+    if (!item) {
+      res.status(404).json({ error: 'Item not found' });
+      return;
+    }
     res.json({ data: item });
   });
 });
